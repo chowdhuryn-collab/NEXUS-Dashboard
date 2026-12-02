@@ -571,6 +571,417 @@ document.addEventListener('keydown',e=>{
   document.getElementById('quickPanel').style.display='none';
  }
 });
-</script>
+</
+// =====================================
+// NEXUS OS 3.0 - EXTRA APPS & GAMES
+// =====================================
+
+apps.push(
+ {id:'snake',name:'Snake',icon:'🐍'},
+ {id:'tictactoe',name:'Tic-Tac-Toe',icon:'⭕'},
+ {id:'memory',name:'Memory Match',icon:'🧠'},
+ {id:'clicker',name:'Click Challenge',icon:'🖱️'},
+ {id:'calendar',name:'Calendar',icon:'📅'},
+ {id:'todo',name:'To-Do List',icon:'✅'},
+ {id:'colors',name:'Color Studio',icon:'🎨'},
+ {id:'monitor',name:'System Monitor',icon:'📊'}
+);
+
+// Add the new apps to Start
+renderApps();
+
+// Preserve the original OS apps
+const oldContent = content;
+
+content = function(id) {
+ if(id==='snake') return `
+ <h2>🐍 Snake</h2>
+ <p class="muted">Use the arrow keys to move!</p>
+ <h3>Score: <span id="snakeScore">0</span></h3>
+ <canvas id="snakeCanvas" width="360" height="360"
+ style="background:#050a15;max-width:100%;border-radius:10px"></canvas>
+ <br><button class="action" onclick="startSnake()">START / RESTART</button>
+ <p class="muted" id="snakeStatus">Ready to play!</p>`;
+
+ if(id==='tictactoe') return `
+ <h2>⭕ Tic-Tac-Toe</h2>
+ <p id="tttStatus">Player X's turn</p>
+ <div id="tttBoard" style="display:grid;grid-template-columns:repeat(3,75px);gap:7px;margin:20px 0">
+ ${Array.from({length:9},(_,i)=>`
+ <button onclick="tttMove(${i})" id="ttt${i}"
+ style="height:75px;font-size:30px;background:#263252;border-radius:10px"> </button>
+ `).join('')}
+ </div>
+ <button class="action" onclick="resetTTT()">NEW GAME</button>`;
+
+ if(id==='memory') return `
+ <h2>🧠 Memory Match</h2>
+ <p>Find all matching pairs!</p>
+ <p>Moves: <span id="memMoves">0</span></p>
+ <div id="memoryBoard" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:15px 0">
+ </div>
+ <p id="memoryStatus" class="muted">Find the matching cards!</p>
+ <button class="action" onclick="startMemory()">RESTART</button>`;
+
+ if(id==='clicker') return `
+ <h2>🖱️ Click Challenge</h2>
+ <p>Click as many times as you can in 10 seconds!</p>
+ <h1 style="font-size:55px" id="clickScore">0</h1>
+ <h3>Time: <span id="clickTime">10</span>s</h3>
+ <button class="action" id="clickButton" onclick="clickHit()" disabled
+ style="font-size:25px;padding:30px">CLICK ME!</button>
+ <br><button class="action" onclick="startClicker()">START</button>
+ <p id="clickStatus" class="muted">Ready?</p>`;
+
+ if(id==='calendar') return `
+ <h2>📅 Calendar</h2>
+ <h1 id="calendarMonth"></h1>
+ <div id="calendarGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center"></div>
+ <p class="muted" style="margin-top:15px">Your monthly calendar.</p>
+ <button class="action" onclick="changeMonth(-1)">← Previous</button>
+ <button class="action" onclick="changeMonth(1)">Next →</button>`;
+
+ if(id==='todo') return `
+ <h2>✅ My To-Do List</h2>
+ <form onsubmit="addTask(event)" style="display:flex;gap:8px">
+ <input id="taskInput" placeholder="Add a task..." style="flex:1;min-width:0">
+ <button class="action">ADD</button>
+ </form>
+ <p id="taskCount" class="muted" style="margin:15px 0"></p>
+ <div id="taskList"></div>
+ <button class="action" onclick="clearTasks()">CLEAR COMPLETED</button>`;
+
+ if(id==='colors') return `
+ <h2>🎨 Color Studio</h2>
+ <p>Design your own colors!</p>
+ <input type="color" id="studioColor" value="#a855f7"
+ oninput="updateColor()" style="width:100%;height:70px">
+ <div id="colorPreview" style="height:150px;background:#a855f7;border-radius:15px;margin:15px 0"></div>
+ <h2 id="hexCode">#A855F7</h2>
+ <button class="action" onclick="copyColor()">COPY HEX</button>`;
+
+ if(id==='monitor') return `
+ <h2>📊 System Monitor</h2>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+ <div style="background:#202b47;padding:18px;border-radius:12px">
+ <p class="muted">Browser uptime</p><h2 id="uptime">0s</h2></div>
+ <div style="background:#202b47;padding:18px;border-radius:12px">
+ <p class="muted">Open windows</p><h2 id="windowCount">0</h2></div>
+ <div style="background:#202b47;padding:18px;border-radius:12px">
+ <p class="muted">Installed apps</p><h2 id="appCount">0</h2></div>
+ <div style="background:#202b47;padding:18px;border-radius:12px">
+ <p class="muted">Local storage</p><h2 id="storageSize">0 KB</h2></div>
+ </div>
+ <button class="action" onclick="refreshMonitor()">REFRESH</button>
+ <p class="muted">Browser-based estimates, not actual hardware diagnostics.</p>`;
+
+ return oldContent(id);
+};
+
+// Preserve the original app initialization
+const oldInitApp = initApp;
+
+initApp = function(id,win) {
+ oldInitApp(id,win);
+
+ if(id==='snake'){
+  win._snakeStop=stopSnake;
+ }
+
+ if(id==='tictactoe')resetTTT();
+ if(id==='memory')startMemory();
+ if(id==='calendar'){calendarDate=new Date();drawCalendar();}
+ if(id==='todo')drawTasks();
+ if(id==='monitor')refreshMonitor();
+};
+
+// =====================================
+// SNAKE
+// =====================================
+
+let snakeTimer=null;
+let snakeDirection={x:1,y:0};
+let snakeBody=[];
+let snakeFood={x:8,y:8};
+let snakeScore=0;
+let snakeRunning=false;
+
+function stopSnake(){
+ clearInterval(snakeTimer);
+ snakeRunning=false;
+}
+
+function startSnake(){
+ stopSnake();
+ const canvas=document.getElementById('snakeCanvas');
+ if(!canvas)return;
+
+ snakeBody=[{x:5,y:5},{x:4,y:5},{x:3,y:5}];
+ snakeDirection={x:1,y:0};
+ snakeScore=0;
+ snakeRunning=true;
+ document.getElementById('snakeScore').textContent=0;
+ document.getElementById('snakeStatus').textContent='GO!';
+
+ function tick(){
+  if(!snakeRunning)return;
+  let head={
+   x:snakeBody[0].x+snakeDirection.x,
+   y:snakeBody[0].y+snakeDirection.y
+  };
+
+  if(head.x<0||head.y<0||head.x>=18||head.y>=18||
+   snakeBody.some((p,i)=>i>0&&p.x===head.x&&p.y===head.y)){
+   stopSnake();
+   document.getElementById('snakeStatus').textContent='GAME OVER! Score: '+snakeScore;
+   return;
+  }
+
+  snakeBody.unshift(head);
+
+  if(head.x===snakeFood.x&&head.y===snakeFood.y){
+   snakeScore++;
+   document.getElementById('snakeScore').textContent=snakeScore;
+   snakeFood={x:Math.floor(Math.random()*18),y:Math.floor(Math.random()*18)};
+  }else snakeBody.pop();
+
+  let ctx=canvas.getContext('2d');
+  ctx.fillStyle='#050a15';
+  ctx.fillRect(0,0,360,360);
+  ctx.fillStyle='#a855f7';
+  snakeBody.forEach(p=>ctx.fillRect(p.x*20+1,p.y*20+1,18,18));
+  ctx.fillStyle='#ff5577';
+  ctx.fillRect(snakeFood.x*20+2,snakeFood.y*20+2,16,16);
+ }
+ tick();
+ snakeTimer=setInterval(tick,120);
+}
+
+document.addEventListener('keydown',e=>{
+ const directions={
+ ArrowUp:{x:0,y:-1},ArrowDown:{x:0,y:1},
+ ArrowLeft:{x:-1,y:0},ArrowRight:{x:1,y:0}
+ };
+ let d=directions[e.key];
+ if(!d||!snakeRunning)return;
+ e.preventDefault();
+ if(d.x===-snakeDirection.x&&d.y===-snakeDirection.y)return;
+ snakeDirection=d;
+});
+
+// =====================================
+// TIC TAC TOE
+// =====================================
+
+let tttBoard=Array(9).fill('');
+let tttTurn='X';
+let tttOver=false;
+
+function resetTTT(){
+ tttBoard=Array(9).fill('');
+ tttTurn='X';tttOver=false;
+ renderTTT();
+}
+
+function renderTTT(){
+ for(let i=0;i<9;i++){
+  let b=document.getElementById('ttt'+i);
+  if(b)b.textContent=tttBoard[i]||' ';
+ }
+ let s=document.getElementById('tttStatus');
+ if(s)s.textContent=tttOver?'Game finished!':`Player ${tttTurn}'s turn`;
+}
+
+function tttMove(i){
+ if(tttOver||tttBoard[i])return;
+ tttBoard[i]=tttTurn;
+ let wins=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+ ];
+ let win=wins.some(line=>line.every(x=>tttBoard[x]===tttTurn));
+ let draw=tttBoard.every(Boolean);
+ if(win||draw){
+  tttOver=true;
+  document.getElementById('tttStatus').textContent=
+   win?'🏆 Player '+tttTurn+' wins!':'It is a draw!';
+ }else{
+  tttTurn=tttTurn==='X'?'O':'X';
+ }
+ renderTTT();
+}
+
+// =====================================
+// MEMORY MATCH
+// =====================================
+
+let memoryCards=[],memoryFirst=null,memoryLocked=false,memoryMoves=0;
+
+function startMemory(){
+ let board=document.getElementById('memoryBoard');
+ if(!board)return;
+ let symbols=['🚀','🎮','🐱','🌟','🍕','⚽','🎧','👾'];
+ memoryCards=[...symbols,...symbols].sort(()=>Math.random()-.5);
+ memoryFirst=null;memoryLocked=false;memoryMoves=0;
+ document.getElementById('memMoves').textContent=0;
+ document.getElementById('memoryStatus').textContent='Find all 8 pairs!';
+ board.innerHTML=memoryCards.map((v,i)=>`
+ <button id="mem${i}" onclick="flipMemory(${i})"
+ style="height:65px;font-size:24px;background:#283452">?</button>
+ `).join('');
+}
+
+function flipMemory(i){
+ if(memoryLocked||document.getElementById('mem'+i).textContent!=='?')return;
+ let b=document.getElementById('mem'+i);
+ b.textContent=memoryCards[i];
+ b.style.background='#713bc0';
+ if(memoryFirst===null){memoryFirst=i;return;}
+ memoryMoves++;
+ document.getElementById('memMoves').textContent=memoryMoves;
+ if(memoryCards[memoryFirst]===memoryCards[i]){
+  memoryFirst=null;
+  if([...document.querySelectorAll('[id^="mem"]')].every(b=>b.textContent!=='?'))
+   document.getElementById('memoryStatus').textContent='🏆 YOU WON!';
+ }else{
+  memoryLocked=true;
+  let first=memoryFirst;memoryFirst=null;
+  setTimeout(()=>{
+   let a=document.getElementById('mem'+first);
+   let c=document.getElementById('mem'+i);
+   if(a&&c){a.textContent='?';c.textContent='?';a.style.background='#283452';c.style.background='#283452';}
+   memoryLocked=false;
+  },750);
+ }
+}
+
+// =====================================
+// CLICK CHALLENGE
+// =====================================
+
+let clickScore=0,clickTime=10,clickInterval=null,clickActive=false;
+
+function startClicker(){
+ clearInterval(clickInterval);
+ clickScore=0;clickTime=10;clickActive=true;
+ document.getElementById('clickScore').textContent=0;
+ document.getElementById('clickTime').textContent=10;
+ document.getElementById('clickButton').disabled=false;
+ document.getElementById('clickStatus').textContent='GO GO GO!';
+ clickInterval=setInterval(()=>{
+  clickTime--;
+  let t=document.getElementById('clickTime');
+  if(t)t.textContent=clickTime;
+  if(clickTime<=0){
+   clearInterval(clickInterval);clickActive=false;
+   document.getElementById('clickButton').disabled=true;
+   document.getElementById('clickStatus').textContent='🏆 Final score: '+clickScore;
+  }
+ },1000);
+}
+function clickHit(){
+ if(!clickActive)return;
+ clickScore++;
+ document.getElementById('clickScore').textContent=clickScore;
+}
+
+// =====================================
+// CALENDAR
+// =====================================
+
+let calendarDate=new Date();
+
+function drawCalendar(){
+ let m=calendarDate.getMonth(),y=calendarDate.getFullYear();
+ document.getElementById('calendarMonth').textContent=
+ calendarDate.toLocaleDateString([],{month:'long',year:'numeric'});
+ let first=new Date(y,m,1).getDay();
+ let days=new Date(y,m+1,0).getDate();
+ let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>
+ `<b style="padding:8px">${d}</b>`).join('');
+ for(let i=0;i<first;i++)html+='<div></div>';
+ for(let d=1;d<=days;d++){
+  let today=d===new Date().getDate()&&m===new Date().getMonth()&&y===new Date().getFullYear();
+  html+=`<div style="padding:10px;background:${today?'#713bc0':'#202b47'};border-radius:7px">${d}</div>`;
+ }
+ document.getElementById('calendarGrid').innerHTML=html;
+}
+function changeMonth(n){
+ calendarDate.setMonth(calendarDate.getMonth()+n);
+ drawCalendar();
+}
+
+// =====================================
+// TO-DO LIST
+// =====================================
+
+let tasks=JSON.parse(localStorage.getItem('nexusTasks')||'[]');
+
+function saveTasks(){
+ localStorage.setItem('nexusTasks',JSON.stringify(tasks));
+}
+function drawTasks(){
+ let list=document.getElementById('taskList');
+ if(!list)return;
+ document.getElementById('taskCount').textContent=
+ tasks.filter(t=>!t.done).length+' tasks remaining';
+ list.innerHTML=tasks.map((t,i)=>`
+ <div style="display:flex;gap:10px;align-items:center;padding:12px;background:#202b47;margin:7px 0;border-radius:9px">
+ <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${i})">
+ <span style="flex:1;${t.done?'text-decoration:line-through;color:#888':''}">${escapeHTML(t.text)}</span>
+ <button onclick="deleteTask(${i})">✕</button>
+ </div>`).join('');
+}
+function addTask(e){
+ e.preventDefault();
+ let input=document.getElementById('taskInput');
+ if(!input.value.trim())return;
+ tasks.push({text:input.value.trim(),done:false});
+ input.value='';saveTasks();drawTasks();
+}
+function toggleTask(i){
+ tasks[i].done=!tasks[i].done;saveTasks();drawTasks();
+}
+function deleteTask(i){
+ tasks.splice(i,1);saveTasks();drawTasks();
+}
+function clearTasks(){
+ tasks=tasks.filter(t=>!t.done);saveTasks();drawTasks();
+}
+
+// =====================================
+// COLOR STUDIO
+// =====================================
+
+function updateColor(){
+ let c=document.getElementById('studioColor').value;
+ document.getElementById('colorPreview').style.background=c;
+ document.getElementById('hexCode').textContent=c.toUpperCase();
+}
+function copyColor(){
+ let c=document.getElementById('hexCode').textContent;
+ navigator.clipboard?.writeText(c);
+}
+
+// =====================================
+// SYSTEM MONITOR
+// =====================================
+
+const osStarted=Date.now();
+
+function refreshMonitor(){
+ let uptime=document.getElementById('uptime');
+ if(!uptime)return;
+ let seconds=Math.floor((Date.now()-osStarted)/1000);
+ uptime.textContent=seconds+'s';
+ document.getElementById('windowCount').textContent=
+ document.querySelectorAll('.window').length;
+ document.getElementById('appCount').textContent=apps.length;
+ let size=new Blob([JSON.stringify(localStorage)]).size;
+ document.getElementById('storageSize').textContent=
+ (size/1024).toFixed(1)+' KB';
+}
+>
 </body>
 </html>
