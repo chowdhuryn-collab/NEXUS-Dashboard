@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS | Your Space</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#080b16;color:white;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ overflow-x:hidden;
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;
+ background:
+ radial-gradient(circle at 15% 20%,#5921a533,transparent 35%),
+ radial-gradient(circle at 85% 75%,#007bff33,transparent 35%);
+}
+header{
+ display:flex;justify-content:space-between;
+ align-items:center;padding:22px 6%;
+ border-bottom:1px solid #ffffff15;
+ backdrop-filter:blur(15px);
+}
+.logo{font-size:25px;font-weight:900;letter-spacing:4px}
+.logo span{color:#a855f7}
+.clock{color:#aaa;font-size:14px}
+.container{max-width:1100px;margin:auto;padding:35px 20px}
+.welcome{margin-bottom:30px}
+.welcome h1{font-size:38px;margin-bottom:8px}
+.welcome p{color:#999}
+.grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:18px;
+}
+.card{
+ background:#111629cc;
+ border:1px solid #ffffff18;
+ border-radius:18px;padding:24px;
+ min-height:175px;
+ transition:.25s;cursor:pointer;
+}
+.card:hover{
+ transform:translateY(-6px);
+ border-color:#a855f7;
+ box-shadow:0 10px 40px #8b5cf633;
+}
+.card .emoji{font-size:34px;margin-bottom:17px}
+.card h2{font-size:20px;margin-bottom:8px}
+.card p{color:#999;font-size:13px}
+.panel{
+ display:none;margin-top:25px;
+ background:#111629;
+ border:1px solid #ffffff20;
+ border-radius:20px;padding:25px;
+}
+.panel.active{display:block}
+.panel h2{margin-bottom:20px}
+.back{
+ background:#242a40;border:0;color:white;
+ padding:10px 16px;border-radius:9px;
+ cursor:pointer;margin-bottom:20px;
+}
+button{
+ background:linear-gradient(120deg,#9333ea,#2563eb);
+ color:white;border:0;border-radius:10px;
+ padding:12px 20px;font-weight:bold;
+ cursor:pointer;margin:5px;
+}
+button:hover{filter:brightness(1.2)}
+textarea{
+ width:100%;height:200px;background:#080d1b;
+ border:1px solid #343b55;color:white;
+ border-radius:12px;padding:15px;
+ font-size:16px;resize:vertical;
+}
+.bigtime{font-size:55px;font-weight:bold;margin:25px 0}
+.game{
+ height:300px;background:#080d1b;
+ border:1px solid #333b55;border-radius:15px;
+ position:relative;overflow:hidden;
+ cursor:crosshair;
+}
+.target{
+ position:absolute;width:45px;height:45px;
+ border-radius:50%;
+ background:radial-gradient(circle,#fff,#a855f7 45%,#6d28d9);
+ box-shadow:0 0 25px #a855f7;
+ cursor:pointer;
+}
+.score{font-size:22px;margin:15px 0}
+.themes{display:flex;gap:12px;flex-wrap:wrap}
+.theme{
+ width:45px;height:45px;border-radius:50%;
+ border:3px solid white;cursor:pointer;
+}
+footer{text-align:center;padding:35px;color:#555;font-size:12px}
+@media(max-width:650px){
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .welcome h1{font-size:29px}
+}
+@media(max-width:390px){
+ .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">NE<span>X</span>US.</div>
+ <div class="clock" id="clock">Loading...</div>
+</header>
+
+<div class="container">
+ <div class="welcome">
+  <h1>Welcome to your space.</h1>
+  <p>Your personal digital playground.</p>
+ </div>
+
+ <div class="grid" id="home">
+  <div class="card" onclick="openPanel('game')">
+   <div class="emoji">🎯</div>
+   <h2>Reflex Rush</h2>
+   <p>Test your reaction speed.</p>
+  </div>
+  <div class="card" onclick="openPanel('notes')">
+   <div class="emoji">📝</div>
+   <h2>My Notes</h2>
+   <p>Write down your ideas.</p>
+  </div>
+  <div class="card" onclick="openPanel('timer')">
+   <div class="emoji">⏱️</div>
+   <h2>Stopwatch</h2>
+   <p>Track your time.</p>
+  </div>
+  <div class="card" onclick="openPanel('themes')">
+   <div class="emoji">🎨</div>
+   <h2>Themes</h2>
+   <p>Customize your experience.</p>
+  </div>
+  <div class="card" onclick="openPanel('about')">
+   <div class="emoji">🚀</div>
+   <h2>About Nexus</h2>
+   <p>Explore your dashboard.</p>
+  </div>
+  <div class="card" onclick="openPanel('secret')">
+   <div class="emoji">👀</div>
+   <h2>Secret Zone</h2>
+   <p>Something interesting...</p>
+  </div>
+ </div>
+
+ <div class="panel" id="game">
+  <button class="back" onclick="goHome()">← Home</button>
+  <h2>🎯 Reflex Rush</h2>
+  <p>Click the glowing orb as many times as possible!</p>
+  <div class="score">Score: <span id="score">0</span> | Time: <span id="gameTime">20</span>s</div>
+  <div class="game" id="gameArea"></div>
+  <button onclick="startGame()">START GAME</button>
+  <p id="gameMessage" style="margin-top:15px;color:#aaa">Ready?</p>
+ </div>
+
+ <div class="panel" id="notes">
+  <button class="back" onclick="goHome()">← Home</button>
+  <h2>📝 My Notes</h2>
+  <p style="color:#aaa;margin-bottom:15px">Your notes save automatically on this device.</p>
+  <textarea id="notesText" placeholder="Write something awesome..."></textarea>
+  <p id="saved" style="color:#a855f7;margin-top:10px">Saved automatically</p>
+ </div>
+
+ <div class="panel" id="timer">
+  <button class="back" onclick="goHome()">← Home</button>
+  <h2>⏱️ Stopwatch</h2>
+  <div class="bigtime" id="stopwatch">00:00.00</div>
+  <button onclick="startWatch()">START</button>
+  <button onclick="stopWatch()">STOP</button>
+  <button onclick="resetWatch()">RESET</button>
+ </div>
+
+ <div class="panel" id="themes">
+  <button class="back" onclick="goHome()">← Home</button>
+  <h2>🎨 Customize Nexus</h2>
+  <p style="color:#aaa;margin-bottom:20px">Choose your favorite accent color.</p>
+  <div class="themes">
+   <div class="theme" style="background:#a855f7" onclick="setTheme('#a855f7')"></div>
+   <div class="theme" style="background:#06b6d4" onclick="setTheme('#06b6d4')"></div>
+   <div class="theme" style="background:#22c55e" onclick="setTheme('#22c55e')"></div>
+   <div class="theme" style="background:#f43f5e" onclick="setTheme('#f43f5e')"></div>
+   <div class="theme" style="background:#f59e0b" onclick="setTheme('#f59e0b')"></div>
+   <div class="theme" style="background:#3b82f6" onclick="setTheme('#3b82f6')"></div>
+  </div>
+ </div>
+
+ <div class="panel" id="about">
+  <button class="back" onclick="goHome()">← Home</button>
+  <h2>🚀 About Nexus</h2>
+  <p style="color:#aaa;line-height:2">
+   NEXUS is your own futuristic digital playground.<br>
+   Built with HTML, CSS and JavaScript.<br>
+   No downloads. No accounts. Just fun.
+  </p>
+  <h1 style="margin-top:25px;color:#a855f7">NEXUS 1.0</h1>
+ </div>
+
+ <div class="panel" id="secret">
+  <button class="back" onclick="goHome()">← Home</button>
+  <h2>👀 YOU FOUND THE SECRET!</h2>
+  <h1 style="font-size:45px;margin:25px 0">🎉</h1>
+  <p style="color:#aaa">Congratulations, explorer.</p>
+  <p style="margin-top:12px;color:#a855f7">You are officially a NEXUS legend.</p>
+ </div>
+</div>
+
+<footer>MADE FOR THE FUTURE · NEXUS © 2026</footer>
+
+<script>
+// CLOCK
+function updateClock(){
+ document.getElementById('clock').textContent=
+ new Date().toLocaleTimeString();
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// NAVIGATION
+function openPanel(id){
+ document.getElementById('home').style.display='none';
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+function goHome(){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ document.getElementById('home').style.display='grid';
+}
+
+// NOTES
+const notes=document.getElementById('notesText');
+notes.value=localStorage.getItem('nexusNotes')||'';
+notes.addEventListener('input',()=>{
+ localStorage.setItem('nexusNotes',notes.value);
+ document.getElementById('saved').textContent='✓ Saved!';
+});
+
+// THEMES
+function setTheme(color){
+ document.documentElement.style.setProperty('--accent',color);
+ document.querySelectorAll('.card').forEach(c=>{
+ c.style.setProperty('--accent',color);
+ c.style.borderColor=color+'55';
+ });
+ document.querySelectorAll('button').forEach(b=>{
+ b.style.background=`linear-gradient(120deg,${color},#2563eb)`;
+ });
+ localStorage.setItem('nexusTheme',color);
+}
+const savedTheme=localStorage.getItem('nexusTheme');
+if(savedTheme)setTheme(savedTheme);
+
+// STOPWATCH
+let watchStart=0,watchElapsed=0,watchRunning=false,watchInterval;
+function updateWatch(){
+ let t=watchElapsed+(watchRunning?Date.now()-watchStart:0);
+ let mins=Math.floor(t/60000);
+ let secs=Math.floor(t/1000)%60;
+ let ms=Math.floor(t%1000/10);
+ document.getElementById('stopwatch').textContent=
+ `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${String(ms).padStart(2,'0')}`;
+}
+function startWatch(){
+ if(watchRunning)return;
+ watchStart=Date.now();
+ watchRunning=true;
+ watchInterval=setInterval(updateWatch,30);
+}
+function stopWatch(){
+ if(!watchRunning)return;
+ watchElapsed+=Date.now()-watchStart;
+ watchRunning=false;
+ clearInterval(watchInterval);
+ updateWatch();
+}
+function resetWatch(){
+ stopWatch();watchElapsed=0;updateWatch();
+}
+
+// REFLEX RUSH
+let score=0,time=20,playing=false,gameInterval;
+const area=document.getElementById('gameArea');
+function spawnTarget(){
+ area.innerHTML='';
+ const target=document.createElement('div');
+ target.className='target';
+ target.style.left=Math.random()*(area.clientWidth-45)+'px';
+ target.style.top=Math.random()*(area.clientHeight-45)+'px';
+ target.onclick=()=>{
+ if(!playing)return;
+ score++;
+ document.getElementById('score').textContent=score;
+ spawnTarget();
+ };
+ area.appendChild(target);
+}
+function startGame(){
+ clearInterval(gameInterval);
+ score=0;time=20;playing=true;
+ document.getElementById('score').textContent=0;
+ document.getElementById('gameTime').textContent=20;
+ document.getElementById('gameMessage').textContent='GO GO GO!';
+ spawnTarget();
+ gameInterval=setInterval(()=>{
+ time--;
+ document.getElementById('gameTime').textContent=time;
+ if(time<=0){
+ clearInterval(gameInterval);
+ playing=false;
+ area.innerHTML='';
+ document.getElementById('gameMessage').textContent=
+ '🏆 GAME OVER! Final score: '+score;
+ }
+ },1000);
+}
+</script>
+</body>
+</html>
