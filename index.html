@@ -3,325 +3,574 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXUS | Your Space</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXUS OS</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box}
 body{
- background:#080b16;color:white;
- font-family:Arial,sans-serif;
- min-height:100vh;
- overflow-x:hidden;
+ margin:0;font-family:Arial,sans-serif;color:white;
+ overflow:hidden;background:#080d20;
+ user-select:none;
 }
-body:before{
- content:"";position:fixed;inset:0;z-index:-1;
+button,input,textarea{font-family:inherit}
+button{cursor:pointer;color:white}
+#desktop{
+ height:100vh;width:100vw;position:relative;
  background:
- radial-gradient(circle at 15% 20%,#5921a533,transparent 35%),
- radial-gradient(circle at 85% 75%,#007bff33,transparent 35%);
+ radial-gradient(ellipse at 75% 20%,#5125a9 0%,transparent 45%),
+ radial-gradient(ellipse at 20% 90%,#075b9c 0%,transparent 45%),
+ linear-gradient(135deg,#080d20,#101b3d);
+ background-size:cover;background-position:center;
 }
-header{
- display:flex;justify-content:space-between;
- align-items:center;padding:22px 6%;
- border-bottom:1px solid #ffffff15;
- backdrop-filter:blur(15px);
+.desktop-icons{
+ position:absolute;top:20px;left:15px;
+ display:grid;grid-template-columns:85px;
+ gap:12px;
 }
-.logo{font-size:25px;font-weight:900;letter-spacing:4px}
-.logo span{color:#a855f7}
-.clock{color:#aaa;font-size:14px}
-.container{max-width:1100px;margin:auto;padding:35px 20px}
-.welcome{margin-bottom:30px}
-.welcome h1{font-size:38px;margin-bottom:8px}
-.welcome p{color:#999}
-.grid{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:18px;
+.desktop-icon{
+ width:80px;text-align:center;padding:10px 4px;
+ border:1px solid transparent;border-radius:9px;
+ cursor:pointer;font-size:13px;
 }
-.card{
- background:#111629cc;
- border:1px solid #ffffff18;
- border-radius:18px;padding:24px;
- min-height:175px;
- transition:.25s;cursor:pointer;
+.desktop-icon:hover{background:#ffffff22;border-color:#ffffff33}
+.desktop-icon span{display:block;font-size:35px;margin-bottom:7px}
+.topbar{
+ position:absolute;top:0;left:0;right:0;height:32px;
+ background:#090d20aa;backdrop-filter:blur(20px);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 15px;font-size:12px;color:#ddd;
 }
-.card:hover{
- transform:translateY(-6px);
- border-color:#a855f7;
- box-shadow:0 10px 40px #8b5cf633;
+.top-left{font-weight:bold;letter-spacing:2px}
+.top-left span{color:#a78bfa}
+#taskbar{
+ position:absolute;bottom:0;left:0;right:0;height:60px;
+ background:#080c1dcc;backdrop-filter:blur(25px);
+ border-top:1px solid #ffffff20;
+ display:flex;align-items:center;justify-content:center;
+ gap:8px;padding:5px 12px;
 }
-.card .emoji{font-size:34px;margin-bottom:17px}
-.card h2{font-size:20px;margin-bottom:8px}
-.card p{color:#999;font-size:13px}
-.panel{
- display:none;margin-top:25px;
- background:#111629;
- border:1px solid #ffffff20;
- border-radius:20px;padding:25px;
+.task{
+ width:44px;height:44px;border-radius:12px;
+ border:1px solid transparent;background:transparent;
+ font-size:23px;position:relative;
 }
-.panel.active{display:block}
-.panel h2{margin-bottom:20px}
-.back{
- background:#242a40;border:0;color:white;
- padding:10px 16px;border-radius:9px;
- cursor:pointer;margin-bottom:20px;
+.task:hover{background:#ffffff20}
+.task.active:after{
+ content:"";position:absolute;bottom:2px;left:15px;
+ width:14px;height:3px;border-radius:4px;background:#a78bfa;
 }
-button{
+#startBtn{background:#292044}
+#tray{
+ position:absolute;right:12px;display:flex;gap:12px;
+ align-items:center;font-size:13px;
+}
+#startMenu,#quickPanel{
+ display:none;position:absolute;bottom:70px;
+ background:#11172aee;backdrop-filter:blur(25px);
+ border:1px solid #ffffff25;border-radius:16px;
+ box-shadow:0 15px 50px #0008;padding:18px;
+ z-index:9999;
+}
+#startMenu{left:12px;width:320px}
+#quickPanel{right:12px;width:280px}
+.menu-title{font-size:21px;font-weight:bold;margin-bottom:15px}
+.search{
+ width:100%;padding:11px;border-radius:9px;
+ border:1px solid #ffffff22;background:#080d20;color:white;
+ margin-bottom:15px;
+}
+.app-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.app-launch{
+ background:#ffffff0b;border:1px solid #ffffff12;
+ border-radius:10px;padding:13px 3px;
+ text-align:center;font-size:12px;
+}
+.app-launch:hover{background:#ffffff20}
+.app-launch span{display:block;font-size:26px;margin-bottom:7px}
+.window{
+ position:absolute;top:100px;left:150px;
+ width:620px;height:420px;
+ min-width:300px;min-height:200px;
+ background:#11182b;
+ border:1px solid #ffffff30;
+ border-radius:13px;overflow:hidden;
+ box-shadow:0 20px 65px #0009;
+ display:flex;flex-direction:column;
+}
+.window.focused{border-color:#a78bfa88}
+.titlebar{
+ height:43px;flex-shrink:0;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 12px;background:#1b2440;
+ cursor:move;font-size:13px;
+}
+.window-title{display:flex;gap:9px;align-items:center;font-weight:bold}
+.window-controls{display:flex;gap:7px}
+.window-controls button{
+ border:0;border-radius:6px;width:27px;height:25px;
+ background:#ffffff13;
+}
+.window-controls button:hover{background:#ffffff33}
+.window-controls .close:hover{background:#e5484d}
+.window-content{
+ padding:17px;overflow:auto;flex:1;
+ background:#101629;
+ user-select:text;
+}
+.resize-handle{
+ position:absolute;bottom:0;right:0;
+ width:15px;height:15px;cursor:nwse-resize;
+}
+h2{margin-top:0}
+input,textarea{
+ background:#080e20;color:white;
+ border:1px solid #38415d;border-radius:8px;
+ padding:10px;
+}
+textarea{width:100%;height:240px;resize:vertical}
+.action{
+ padding:10px 14px;border:0;border-radius:8px;
  background:linear-gradient(120deg,#9333ea,#2563eb);
- color:white;border:0;border-radius:10px;
- padding:12px 20px;font-weight:bold;
- cursor:pointer;margin:5px;
+ margin:4px;
 }
-button:hover{filter:brightness(1.2)}
-textarea{
- width:100%;height:200px;background:#080d1b;
- border:1px solid #343b55;color:white;
- border-radius:12px;padding:15px;
- font-size:16px;resize:vertical;
+.action:hover{filter:brightness(1.2)}
+.muted{color:#9ca3b8}
+.file-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.file{
+ padding:14px 5px;text-align:center;border-radius:10px;
+ background:#ffffff0a;cursor:pointer;
 }
-.bigtime{font-size:55px;font-weight:bold;margin:25px 0}
-.game{
- height:300px;background:#080d1b;
- border:1px solid #333b55;border-radius:15px;
- position:relative;overflow:hidden;
- cursor:crosshair;
+.file:hover{background:#ffffff20}
+.file span{display:block;font-size:32px;margin-bottom:8px}
+.calc{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
 }
-.target{
- position:absolute;width:45px;height:45px;
- border-radius:50%;
- background:radial-gradient(circle,#fff,#a855f7 45%,#6d28d9);
- box-shadow:0 0 25px #a855f7;
- cursor:pointer;
+.calc button{
+ padding:17px 5px;border:0;border-radius:9px;
+ background:#28324e;font-size:17px;
 }
-.score{font-size:22px;margin:15px 0}
-.themes{display:flex;gap:12px;flex-wrap:wrap}
-.theme{
- width:45px;height:45px;border-radius:50%;
- border:3px solid white;cursor:pointer;
+.calc button:hover{background:#475477}
+#calcDisplay{
+ width:100%;font-size:30px;text-align:right;
+ margin-bottom:12px;height:65px;
 }
-footer{text-align:center;padding:35px;color:#555;font-size:12px}
+.terminal{
+ background:#050a12;color:#65f5a0;
+ font-family:monospace;padding:12px;
+ min-height:100%;line-height:1.7;
+}
+.terminal input{
+ background:transparent;border:0;color:#65f5a0;
+ font-family:monospace;width:75%;outline:none;
+}
+.setting-row{
+ padding:14px 0;border-bottom:1px solid #ffffff18;
+}
+.wallpapers{display:flex;gap:10px;flex-wrap:wrap}
+.wall{
+ width:65px;height:55px;border:2px solid white;
+ border-radius:8px;cursor:pointer;
+}
 @media(max-width:650px){
- .grid{grid-template-columns:repeat(2,1fr)}
- .welcome h1{font-size:29px}
-}
-@media(max-width:390px){
- .grid{grid-template-columns:1fr}
+ .window{left:3%!important;top:60px!important;width:94%!important;height:calc(100vh - 140px)!important}
+ #tray{font-size:11px;gap:5px}
+ .desktop-icons{grid-template-columns:75px}
 }
 </style>
 </head>
 <body>
+<div id="desktop">
 
-<header>
- <div class="logo">NE<span>X</span>US.</div>
- <div class="clock" id="clock">Loading...</div>
-</header>
-
-<div class="container">
- <div class="welcome">
-  <h1>Welcome to your space.</h1>
-  <p>Your personal digital playground.</p>
- </div>
-
- <div class="grid" id="home">
-  <div class="card" onclick="openPanel('game')">
-   <div class="emoji">🎯</div>
-   <h2>Reflex Rush</h2>
-   <p>Test your reaction speed.</p>
-  </div>
-  <div class="card" onclick="openPanel('notes')">
-   <div class="emoji">📝</div>
-   <h2>My Notes</h2>
-   <p>Write down your ideas.</p>
-  </div>
-  <div class="card" onclick="openPanel('timer')">
-   <div class="emoji">⏱️</div>
-   <h2>Stopwatch</h2>
-   <p>Track your time.</p>
-  </div>
-  <div class="card" onclick="openPanel('themes')">
-   <div class="emoji">🎨</div>
-   <h2>Themes</h2>
-   <p>Customize your experience.</p>
-  </div>
-  <div class="card" onclick="openPanel('about')">
-   <div class="emoji">🚀</div>
-   <h2>About Nexus</h2>
-   <p>Explore your dashboard.</p>
-  </div>
-  <div class="card" onclick="openPanel('secret')">
-   <div class="emoji">👀</div>
-   <h2>Secret Zone</h2>
-   <p>Something interesting...</p>
-  </div>
- </div>
-
- <div class="panel" id="game">
-  <button class="back" onclick="goHome()">← Home</button>
-  <h2>🎯 Reflex Rush</h2>
-  <p>Click the glowing orb as many times as possible!</p>
-  <div class="score">Score: <span id="score">0</span> | Time: <span id="gameTime">20</span>s</div>
-  <div class="game" id="gameArea"></div>
-  <button onclick="startGame()">START GAME</button>
-  <p id="gameMessage" style="margin-top:15px;color:#aaa">Ready?</p>
- </div>
-
- <div class="panel" id="notes">
-  <button class="back" onclick="goHome()">← Home</button>
-  <h2>📝 My Notes</h2>
-  <p style="color:#aaa;margin-bottom:15px">Your notes save automatically on this device.</p>
-  <textarea id="notesText" placeholder="Write something awesome..."></textarea>
-  <p id="saved" style="color:#a855f7;margin-top:10px">Saved automatically</p>
- </div>
-
- <div class="panel" id="timer">
-  <button class="back" onclick="goHome()">← Home</button>
-  <h2>⏱️ Stopwatch</h2>
-  <div class="bigtime" id="stopwatch">00:00.00</div>
-  <button onclick="startWatch()">START</button>
-  <button onclick="stopWatch()">STOP</button>
-  <button onclick="resetWatch()">RESET</button>
- </div>
-
- <div class="panel" id="themes">
-  <button class="back" onclick="goHome()">← Home</button>
-  <h2>🎨 Customize Nexus</h2>
-  <p style="color:#aaa;margin-bottom:20px">Choose your favorite accent color.</p>
-  <div class="themes">
-   <div class="theme" style="background:#a855f7" onclick="setTheme('#a855f7')"></div>
-   <div class="theme" style="background:#06b6d4" onclick="setTheme('#06b6d4')"></div>
-   <div class="theme" style="background:#22c55e" onclick="setTheme('#22c55e')"></div>
-   <div class="theme" style="background:#f43f5e" onclick="setTheme('#f43f5e')"></div>
-   <div class="theme" style="background:#f59e0b" onclick="setTheme('#f59e0b')"></div>
-   <div class="theme" style="background:#3b82f6" onclick="setTheme('#3b82f6')"></div>
-  </div>
- </div>
-
- <div class="panel" id="about">
-  <button class="back" onclick="goHome()">← Home</button>
-  <h2>🚀 About Nexus</h2>
-  <p style="color:#aaa;line-height:2">
-   NEXUS is your own futuristic digital playground.<br>
-   Built with HTML, CSS and JavaScript.<br>
-   No downloads. No accounts. Just fun.
-  </p>
-  <h1 style="margin-top:25px;color:#a855f7">NEXUS 1.0</h1>
- </div>
-
- <div class="panel" id="secret">
-  <button class="back" onclick="goHome()">← Home</button>
-  <h2>👀 YOU FOUND THE SECRET!</h2>
-  <h1 style="font-size:45px;margin:25px 0">🎉</h1>
-  <p style="color:#aaa">Congratulations, explorer.</p>
-  <p style="margin-top:12px;color:#a855f7">You are officially a NEXUS legend.</p>
- </div>
+<div class="topbar">
+ <div class="top-left">NE<span>X</span>US OS</div>
+ <div id="topDate">Loading...</div>
 </div>
 
-<footer>MADE FOR THE FUTURE · NEXUS © 2026</footer>
+<div class="desktop-icons">
+ <div class="desktop-icon" ondblclick="openApp('files')"><span>📁</span>Files</div>
+ <div class="desktop-icon" ondblclick="openApp('notes')"><span>📝</span>Notes</div>
+ <div class="desktop-icon" ondblclick="openApp('browser')"><span>🌐</span>Browser</div>
+ <div class="desktop-icon" ondblclick="openApp('calculator')"><span>🧮</span>Calculator</div>
+ <div class="desktop-icon" ondblclick="openApp('terminal')"><span>💻</span>Terminal</div>
+ </div>
+
+<div id="startMenu">
+ <div class="menu-title">🚀 NEXUS</div>
+ <input class="search" placeholder="Search apps..." id="appSearch" oninput="filterApps()">
+ <div class="app-list" id="appList"></div>
+ <p class="muted" style="margin-top:20px">NEXUS OS 2.0</p>
+</div>
+
+<div id="quickPanel">
+ <div class="menu-title">Quick Settings</div>
+ <div class="app-list">
+  <button class="app-launch" onclick="toggleWifi()">📶<br>Wi-Fi</button>
+  <button class="app-launch" onclick="toggleSound()">🔊<br>Sound</button>
+  <button class="app-launch" onclick="openApp('settings')">⚙️<br>Settings</button>
+ </div>
+ <div class="setting-row">
+  Brightness
+  <input type="range" min="30" max="100" value="100" oninput="document.getElementById('desktop').style.filter='brightness('+this.value+'%)'" style="width:100%">
+ </div>
+ <p id="wifiStatus">📶 Connected (simulated)</p>
+ <p id="soundStatus">🔊 Sound on</p>
+</div>
+
+<div id="windows"></div>
+
+<div id="taskbar">
+ <button class="task" id="startBtn" onclick="toggleStart()">⊞</button>
+ <button class="task" onclick="openApp('browser')">🌐</button>
+ <button class="task" onclick="openApp('files')">📁</button>
+ <button class="task" onclick="openApp('notes')">📝</button>
+ <button class="task" onclick="openApp('calculator')">🧮</button>
+ <button class="task" onclick="openApp('settings')">⚙️</button>
+ <div id="tray">
+  <span onclick="toggleQuick()" style="cursor:pointer">📶 🔊 ⚡</span>
+  <span id="taskClock">12:00</span>
+ </div>
+</div>
+</div>
 
 <script>
-// CLOCK
-function updateClock(){
- document.getElementById('clock').textContent=
- new Date().toLocaleTimeString();
-}
-setInterval(updateClock,1000);
-updateClock();
+const apps=[
+ {id:'browser',name:'Browser',icon:'🌐'},
+ {id:'files',name:'File Manager',icon:'📁'},
+ {id:'notes',name:'Notes',icon:'📝'},
+ {id:'calculator',name:'Calculator',icon:'🧮'},
+ {id:'terminal',name:'Terminal',icon:'💻'},
+ {id:'settings',name:'Settings',icon:'⚙️'},
+ {id:'paint',name:'Paint',icon:'🎨'},
+ {id:'about',name:'About NEXUS',icon:'🚀'}
+];
 
-// NAVIGATION
-function openPanel(id){
- document.getElementById('home').style.display='none';
- document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
-}
-function goHome(){
- document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
- document.getElementById('home').style.display='grid';
-}
+const windows=document.getElementById('windows');
+let z=10;
+let wifi=true,sound=true;
+let notesText=localStorage.getItem('osNotes')||'';
+let terminalHistory=[];
 
-// NOTES
-const notes=document.getElementById('notesText');
-notes.value=localStorage.getItem('nexusNotes')||'';
-notes.addEventListener('input',()=>{
- localStorage.setItem('nexusNotes',notes.value);
- document.getElementById('saved').textContent='✓ Saved!';
-});
+function clock(){
+ let d=new Date();
+ document.getElementById('taskClock').textContent=
+ d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ document.getElementById('topDate').textContent=
+ d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+}
+setInterval(clock,1000);clock();
 
-// THEMES
-function setTheme(color){
- document.documentElement.style.setProperty('--accent',color);
- document.querySelectorAll('.card').forEach(c=>{
- c.style.setProperty('--accent',color);
- c.style.borderColor=color+'55';
- });
- document.querySelectorAll('button').forEach(b=>{
- b.style.background=`linear-gradient(120deg,${color},#2563eb)`;
- });
- localStorage.setItem('nexusTheme',color);
+function toggleStart(){
+ let m=document.getElementById('startMenu');
+ m.style.display=m.style.display==='block'?'none':'block';
+ document.getElementById('quickPanel').style.display='none';
 }
-const savedTheme=localStorage.getItem('nexusTheme');
-if(savedTheme)setTheme(savedTheme);
-
-// STOPWATCH
-let watchStart=0,watchElapsed=0,watchRunning=false,watchInterval;
-function updateWatch(){
- let t=watchElapsed+(watchRunning?Date.now()-watchStart:0);
- let mins=Math.floor(t/60000);
- let secs=Math.floor(t/1000)%60;
- let ms=Math.floor(t%1000/10);
- document.getElementById('stopwatch').textContent=
- `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}.${String(ms).padStart(2,'0')}`;
+function toggleQuick(){
+ let m=document.getElementById('quickPanel');
+ m.style.display=m.style.display==='block'?'none':'block';
+ document.getElementById('startMenu').style.display='none';
 }
-function startWatch(){
- if(watchRunning)return;
- watchStart=Date.now();
- watchRunning=true;
- watchInterval=setInterval(updateWatch,30);
+function toggleWifi(){
+ wifi=!wifi;
+ document.getElementById('wifiStatus').textContent=
+ wifi?'📶 Connected (simulated)':'📶 Disconnected';
 }
-function stopWatch(){
- if(!watchRunning)return;
- watchElapsed+=Date.now()-watchStart;
- watchRunning=false;
- clearInterval(watchInterval);
- updateWatch();
-}
-function resetWatch(){
- stopWatch();watchElapsed=0;updateWatch();
+function toggleSound(){
+ sound=!sound;
+ document.getElementById('soundStatus').textContent=
+ sound?'🔊 Sound on':'🔇 Sound off';
 }
 
-// REFLEX RUSH
-let score=0,time=20,playing=false,gameInterval;
-const area=document.getElementById('gameArea');
-function spawnTarget(){
- area.innerHTML='';
- const target=document.createElement('div');
- target.className='target';
- target.style.left=Math.random()*(area.clientWidth-45)+'px';
- target.style.top=Math.random()*(area.clientHeight-45)+'px';
- target.onclick=()=>{
- if(!playing)return;
- score++;
- document.getElementById('score').textContent=score;
- spawnTarget();
- };
- area.appendChild(target);
+function renderApps(){
+ document.getElementById('appList').innerHTML=apps.map(a=>
+ `<button class="app-launch" onclick="openApp('${a.id}')">
+ <span>${a.icon}</span>${a.name}</button>`).join('');
 }
-function startGame(){
- clearInterval(gameInterval);
- score=0;time=20;playing=true;
- document.getElementById('score').textContent=0;
- document.getElementById('gameTime').textContent=20;
- document.getElementById('gameMessage').textContent='GO GO GO!';
- spawnTarget();
- gameInterval=setInterval(()=>{
- time--;
- document.getElementById('gameTime').textContent=time;
- if(time<=0){
- clearInterval(gameInterval);
- playing=false;
- area.innerHTML='';
- document.getElementById('gameMessage').textContent=
- '🏆 GAME OVER! Final score: '+score;
+renderApps();
+
+function filterApps(){
+ let q=document.getElementById('appSearch').value.toLowerCase();
+ document.getElementById('appList').innerHTML=apps
+ .filter(a=>a.name.toLowerCase().includes(q))
+ .map(a=>`<button class="app-launch" onclick="openApp('${a.id}')"><span>${a.icon}</span>${a.name}</button>`).join('');
+}
+
+function openApp(id){
+ document.getElementById('startMenu').style.display='none';
+ document.getElementById('quickPanel').style.display='none';
+ let old=document.getElementById('win-'+id);
+ if(old){old.style.display='flex';focusWin(old);return;}
+
+ let app=apps.find(a=>a.id===id);
+ if(!app)return;
+ let win=document.createElement('div');
+ win.className='window';
+ win.id='win-'+id;
+ win.style.left=(100+Math.random()*100)+'px';
+ win.style.top=(65+Math.random()*90)+'px';
+ win.style.zIndex=++z;
+ win.innerHTML=`
+ <div class="titlebar" onmousedown="dragStart(event,this.parentElement)">
+  <div class="window-title">${app.icon} ${app.name}</div>
+  <div class="window-controls">
+   <button onclick="minWin('${id}')">−</button>
+   <button onclick="maxWin('${id}')">□</button>
+   <button class="close" onclick="closeWin('${id}')">×</button>
+  </div>
+ </div>
+ <div class="window-content">${content(id)}</div>
+ <div class="resize-handle"></div>`;
+ windows.appendChild(win);
+ win.addEventListener('mousedown',()=>focusWin(win));
+ focusWin(win);
+ initApp(id,win);
+}
+
+function focusWin(win){
+ document.querySelectorAll('.window').forEach(w=>w.classList.remove('focused'));
+ win.classList.add('focused');
+ win.style.zIndex=++z;
+}
+function closeWin(id){
+ let w=document.getElementById('win-'+id);
+ if(w)w.remove();
+}
+function minWin(id){
+ document.getElementById('win-'+id).style.display='none';
+}
+function maxWin(id){
+ let w=document.getElementById('win-'+id);
+ if(w.dataset.max==='yes'){
+  w.style.left=w.dataset.left;w.style.top=w.dataset.top;
+  w.style.width=w.dataset.width;w.style.height=w.dataset.height;
+  w.dataset.max='no';
+ }else{
+  w.dataset.left=w.style.left;w.dataset.top=w.style.top;
+  w.dataset.width=w.style.width;w.dataset.height=w.style.height;
+  w.style.left='0';w.style.top='32px';
+  w.style.width='100vw';w.style.height='calc(100vh - 92px)';
+  w.dataset.max='yes';
  }
- },1000);
 }
+function dragStart(e,win){
+ if(e.target.tagName==='BUTTON')return;
+ focusWin(win);
+ let x=e.clientX-win.offsetLeft,y=e.clientY-win.offsetTop;
+ function move(ev){
+  win.style.left=Math.max(0,ev.clientX-x)+'px';
+  win.style.top=Math.max(32,ev.clientY-y)+'px';
+ }
+ function stop(){
+  document.removeEventListener('mousemove',move);
+  document.removeEventListener('mouseup',stop);
+ }
+ document.addEventListener('mousemove',move);
+ document.addEventListener('mouseup',stop);
+}
+
+function content(id){
+ if(id==='browser')return `
+ <h2>🌐 NEXUS Browser</h2>
+ <p class="muted">A simple web launcher</p>
+ <form onsubmit="goWeb(event)" style="display:flex;gap:8px;margin:20px 0">
+ <input id="webAddress" placeholder="Enter a website..." style="flex:1;min-width:0">
+ <button class="action">GO</button></form>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+ <button class="action" onclick="visit('https://www.wikipedia.org')">Wikipedia</button>
+ <button class="action" onclick="visit('https://www.google.com')">Google</button>
+ <button class="action" onclick="visit('https://www.youtube.com')">YouTube</button>
+ </div>
+ <p class="muted" style="margin-top:20px">Websites open in a new tab. Some sites block embedding in apps.</p>`;
+
+ if(id==='files')return `
+ <h2>📁 File Manager</h2>
+ <p class="muted">Your NEXUS workspace</p>
+ <div class="file-grid" style="margin-top:20px">
+ <div class="file" onclick="openApp('notes')"><span>📝</span>My Notes</div>
+ <div class="file"><span>🖼️</span>Pictures</div>
+ <div class="file"><span>🎵</span>Music</div>
+ <div class="file"><span>📥</span>Downloads</div>
+ <div class="file"><span>📂</span>Documents</div>
+ <div class="file"><span>⭐</span>Favorites</div>
+ </div>
+ <p class="muted" style="margin-top:25px">These are virtual folders in this OS demo.</p>`;
+
+ if(id==='notes')return `
+ <h2>📝 Notepad</h2>
+ <p class="muted">Your writing saves automatically.</p>
+ <textarea id="noteArea" placeholder="Start typing...">${escapeHTML(notesText)}</textarea>
+ <p id="noteSaved" class="muted">Ready</p>`;
+
+ if(id==='calculator')return `
+ <h2>🧮 Calculator</h2>
+ <input id="calcDisplay" value="0" readonly>
+ <div class="calc">
+ ${['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','=','+','C','⌫','(',')'].map(v=>
+ `<button onclick="calcPress('${v}')">${v}</button>`).join('')}
+ </div>`;
+
+ if(id==='terminal')return `
+ <div class="terminal" id="terminalScreen">
+ <div>NEXUS TERMINAL [Version 2.0]</div>
+ <div>Type "help" to see commands.</div>
+ <div id="terminalOutput"></div>
+ <div>NEXUS&gt; <input id="terminalInput" autocomplete="off" onkeydown="terminalCommand(event)"></div>
+ </div>`;
+
+ if(id==='settings')return `
+ <h2>⚙️ System Settings</h2>
+ <div class="setting-row"><b>Personalization</b><p class="muted">Choose your desktop wallpaper.</p>
+ <div class="wallpapers">
+ <div class="wall" style="background:linear-gradient(135deg,#090d20,#5421a9)" onclick="wallpaper(0)"></div>
+ <div class="wall" style="background:linear-gradient(135deg,#001b35,#00a5aa)" onclick="wallpaper(1)"></div>
+ <div class="wall" style="background:linear-gradient(135deg,#350b20,#e52b69)" onclick="wallpaper(2)"></div>
+ <div class="wall" style="background:linear-gradient(135deg,#151515,#777)" onclick="wallpaper(3)"></div>
+ </div></div>
+ <div class="setting-row"><b>System</b><p class="muted">NEXUS OS 2.0</p></div>
+ <div class="setting-row"><b>Display</b><p class="muted">Browser-based desktop environment</p></div>
+ <button class="action" onclick="resetOS()">Reset desktop</button>`;
+
+ if(id==='paint')return `
+ <h2>🎨 NEXUS Paint</h2>
+ <p class="muted">Draw something!</p>
+ <input type="color" id="paintColor" value="#a855f7">
+ <button class="action" onclick="clearPaint()">Clear</button>
+ <canvas id="paintCanvas" width="550" height="270" style="background:white;max-width:100%;border-radius:8px;touch-action:none"></canvas>`;
+
+ if(id==='about')return `
+ <h2>🚀 About NEXUS OS</h2>
+ <h1 style="font-size:45px;color:#a78bfa">NEXUS</h1>
+ <p>Version 2.0</p><br>
+ <p class="muted">A futuristic browser-based desktop experience.</p>
+ <p class="muted">Built with HTML, CSS and JavaScript.</p>
+ <p style="margin-top:25px">Made for explorers. ✨</p>`;
+ return '';
+}
+
+function initApp(id,win){
+ if(id==='notes'){
+  let a=win.querySelector('#noteArea');
+  a.addEventListener('input',()=>{
+   notesText=a.value;
+   localStorage.setItem('osNotes',notesText);
+   win.querySelector('#noteSaved').textContent='✓ Saved';
+  });
+ }
+ if(id==='terminal'){
+  win.querySelector('#terminalInput').focus();
+ }
+ if(id==='paint'){
+  let c=win.querySelector('#paintCanvas'),ctx=c.getContext('2d');
+  let drawing=false;
+  function pos(e){
+   let r=c.getBoundingClientRect();
+   return {x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};
+  }
+  c.addEventListener('pointerdown',e=>{
+   drawing=true;c.setPointerCapture(e.pointerId);
+   let p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);
+  });
+  c.addEventListener('pointermove',e=>{
+   if(!drawing)return;
+   let p=pos(e);
+   ctx.strokeStyle=win.querySelector('#paintColor').value;
+   ctx.lineWidth=4;ctx.lineCap='round';
+   ctx.lineTo(p.x,p.y);ctx.stroke();
+  });
+  c.addEventListener('pointerup',()=>drawing=false);
+  c.addEventListener('pointercancel',()=>drawing=false);
+ }
+}
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function goWeb(e){
+ e.preventDefault();
+ visit(document.getElementById('webAddress').value);
+}
+function visit(url){
+ if(!/^https?:\/\//i.test(url))url='https://'+url;
+ try{let u=new URL(url);if(!['http:','https:'].includes(u.protocol))return;window.open(u.href,'_blank','noopener');}
+ catch(e){}
+}
+
+// CALCULATOR
+let calcValue='';
+function calcPress(v){
+ if(v==='C'){calcValue='';}
+ else if(v==='⌫'){calcValue=calcValue.slice(0,-1);}
+ else if(v==='='){
+  try{
+   let expr=calcValue.replace(/×/g,'*').replace(/÷/g,'/');
+   if(!/^[0-9+\-*/(). ]+$/.test(expr))throw Error();
+   let result=Function('"use strict";return ('+expr+')')();
+   if(!Number.isFinite(result))throw Error();
+   calcValue=String(Number(result.toFixed(8)));
+  }catch(e){calcValue='Error';}
+ }else{
+  if(calcValue==='Error')calcValue='';
+  calcValue+=v;
+ }
+ let display=document.getElementById('win-calculator')?.querySelector('#calcDisplay');
+ if(display)display.value=calcValue||'0';
+}
+
+// TERMINAL
+function terminalCommand(e){
+ if(e.key!=='Enter')return;
+ let input=e.target,value=input.value.trim(),out=document.getElementById('terminalOutput');
+ let line=document.createElement('div');
+ line.textContent='NEXUS> '+value;
+ out.appendChild(line);
+ let response='';
+ switch(value.toLowerCase()){
+ case 'help':response='Commands: help, date, time, about, apps, clear, hello, version, reboot';break;
+ case 'hello':response='Hello, explorer! Welcome to NEXUS.';break;
+ case 'about':response='NEXUS is your personal browser desktop.';break;
+ case 'version':response='NEXUS OS version 2.0';break;
+ case 'date':response=new Date().toDateString();break;
+ case 'time':response=new Date().toLocaleTimeString();break;
+ case 'apps':response=apps.map(a=>a.name).join(', ');break;
+ case 'clear':out.innerHTML='';break;
+ case 'reboot':response='Restarting desktop...';setTimeout(()=>location.reload(),700);break;
+ case '':break;
+ default:response='Command not found. Type help.';
+ }
+ if(response){
+  let r=document.createElement('div');r.textContent=response;out.appendChild(r);
+ }
+ input.value='';
+ document.getElementById('terminalScreen').scrollTop=99999;
+}
+
+function wallpaper(n){
+ let backgrounds=[
+ 'radial-gradient(ellipse at 75% 20%,#5125a9,transparent 45%),linear-gradient(135deg,#080d20,#101b3d)',
+ 'radial-gradient(ellipse at 70% 20%,#00a5aa,transparent 45%),linear-gradient(135deg,#001b35,#073d54)',
+ 'radial-gradient(ellipse at 70% 20%,#e52b69,transparent 45%),linear-gradient(135deg,#350b20,#641c40)',
+ 'linear-gradient(135deg,#151515,#555)'
+ ];
+ document.getElementById('desktop').style.background=backgrounds[n];
+ localStorage.setItem('osWallpaper',n);
+}
+function resetOS(){
+ localStorage.removeItem('osWallpaper');
+ wallpaper(0);
+}
+
+// LOAD SAVED WALLPAPER
+if(localStorage.getItem('osWallpaper')!==null){
+ wallpaper(Number(localStorage.getItem('osWallpaper')));
+}
+
+// ESCAPE KEY CLOSES MENUS
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  document.getElementById('startMenu').style.display='none';
+  document.getElementById('quickPanel').style.display='none';
+ }
+});
 </script>
 </body>
 </html>
